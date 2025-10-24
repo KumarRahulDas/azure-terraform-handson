@@ -1,1 +1,32 @@
 Terraform Azure
+# ---------------------------
+# Terraform Block
+# ---------------------------
+terraform {
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"   # Specifies the Azure provider source (from HashiCorp)
+      version = "4.50.0"              # Locks provider version for consistent deployments
+    }
+  }
+}
+
+# ---------------------------
+# Provider Configuration
+# ---------------------------
+provider "azurerm" {
+  subscription_id = ""    # Azure subscription ID where resources will be created
+  tenant_id       = ""    # Azure Active Directory tenant ID
+  client_id       = ""    # Service principal (app registration) client ID
+  client_secret   = ""    # Service principal password/secret
+
+  features {}             # Required block to enable provider features (can be empty)
+}
+
+# ---------------------------
+# Resource Block — Resource Group
+# ---------------------------
+resource "azurerm_resource_group" "rgdetails" {
+  name     = "rg-terraform-handson"  # Name of the Azure Resource Group
+  location = "West Europe"            # Azure region where the resource group is created
+}

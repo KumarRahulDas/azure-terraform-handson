@@ -3,6 +3,7 @@
 *.tfstate.backup
 .terraform/
 .terraform.lock.hcl
+main.tfplan
 
 # VS Code
 .vscode/
