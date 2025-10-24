@@ -1,32 +1,71 @@
-Terraform Azure
-# ---------------------------
-# Terraform Block
-# ---------------------------
-terraform {
-  required_providers {
-    azurerm = {
-      source  = "hashicorp/azurerm"   # Specifies the Azure provider source (from HashiCorp)
-      version = "4.50.0"              # Locks provider version for consistent deployments
-    }
-  }
+Terraform Locals Example – Azure Resource Group
+locals {
+  location                    = "West Europe"
+  azurerm_resource_group_name  = "rg-terraform-handson"
 }
 
-# ---------------------------
-# Provider Configuration
-# ---------------------------
-provider "azurerm" {
-  subscription_id = ""    # Azure subscription ID where resources will be created
-  tenant_id       = ""    # Azure Active Directory tenant ID
-  client_id       = ""    # Service principal (app registration) client ID
-  client_secret   = ""    # Service principal password/secret
-
-  features {}             # Required block to enable provider features (can be empty)
-}
-
-# ---------------------------
-# Resource Block — Resource Group
-# ---------------------------
 resource "azurerm_resource_group" "rgdetails" {
-  name     = "rg-terraform-handson"  # Name of the Azure Resource Group
-  location = "West Europe"            # Azure region where the resource group is created
+  name     = local.azurerm_resource_group_name
+  location = local.location
 }
+
+Line-by-Line Explanation
+1. Locals Block
+locals {
+  location                    = "West Europe"
+  azurerm_resource_group_name  = "rg-terraform-handson"
+}
+
+
+locals { ... } defines local variables inside this module.
+
+location → stores Azure region (West Europe).
+
+azurerm_resource_group_name → stores the name of the Azure Resource Group (rg-terraform-handson).
+
+Purpose: Reuse these values in multiple resources without typing them repeatedly.
+
+2. Resource Block
+resource "azurerm_resource_group" "rgdetails" {
+  name     = local.azurerm_resource_group_name
+  location = local.location
+}
+
+
+azurerm_resource_group → Terraform resource type for Azure RG.
+
+rgdetails → local resource name inside Terraform.
+
+name → uses local.azurerm_resource_group_name to assign RG name.
+
+location → uses local.location to assign Azure region.
+
+Benefit: If you change the value in locals, it automatically updates everywhere it is used.
+
+Real-Time Use Cases for This Example
+
+Centralized Resource Names
+
+Keeps all Azure resource names in one place (local.azurerm_resource_group_name) for easy updates.
+
+Consistent Region Across Resources
+
+Ensures all resources use the same region (local.location) without typos.
+
+Simplify Multi-Resource Modules
+
+If you add storage accounts, VMs, or networks later, you can reference the same local.location and local.azurerm_resource_group_name.
+
+Easy Refactoring
+
+Changing location or RG name in locals automatically updates all references.
+
+DRY Principle
+
+Don’t Repeat Yourself: reduces code duplication and improves readability.
+
+✅ Summary for GitHub Notes
+Feature	Explanation
+locals	Internal reusable variables, scoped to module
+local.variable_name	Access a local variable
+Benefits	DRY, centralized management, easy updates, consistency
