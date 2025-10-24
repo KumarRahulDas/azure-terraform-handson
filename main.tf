@@ -8,7 +8,6 @@ terraform {
 }
 
 provider "azurerm" {
-  # Configuration options
   subscription_id = ""
   tenant_id = ""
   client_id = ""
@@ -17,7 +16,11 @@ provider "azurerm" {
     
   }
 }
-resource "azurerm_resource_group" "rgdetails" {
-  name     = "rg-terraform-handson"
+locals {
   location = "West Europe"
+  azurerm_resource_group_name = "rg-terraform-handson"
+}
+resource "azurerm_resource_group" "rgdetails" {
+  name     = local.azurerm_resource_group_name
+  location = local.location
 }
