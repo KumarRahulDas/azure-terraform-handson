@@ -30,3 +30,35 @@ resource "azurerm_resource_group" "rgdetails" {
   name     = "rg-terraform-handson"  # Name of the Azure Resource Group
   location = "West Europe"            # Azure region where the resource group is created
 }
+# ---------------------------
+# Resource Block — Storage Account
+# ---------------------------
+resource "azurerm_storage_account" "storagedetails" {
+  name                     = "tfstoragehandson"   # Unique name for the storage account (must be globally unique in Azure)
+  resource_group_name      = "rg-terraform-handson" # The resource group where the storage account will be created
+  location                 = "West Europe"        # Azure region for deployment
+  account_tier             = "Standard"           # Defines performance tier: Standard (HDD) or Premium (SSD)
+  account_replication_type = "LRS"                # Data replication option (LRS = Locally Redundant Storage)
+  account_kind             = "StorageV2"          # Type of storage account (latest general-purpose version)
+}
+💡 Summary Notes
+resource → Defines a storage account resource managed by Terraform.
+
+name → Must be globally unique, lowercase, and 3–24 characters (no special characters).
+
+resource_group_name → Links the storage account to the existing RG.
+
+location → Determines where Azure physically hosts your data.
+
+account_tier → Controls cost/performance level (Standard or Premium).
+
+account_replication_type → Defines redundancy:
+
+LRS – Locally redundant (within one data center)
+
+GRS – Geo-redundant (to another region)
+
+ZRS – Zone-redundant
+
+account_kind → StorageV2 supports all modern features (blobs, tables, queues, etc.).
+

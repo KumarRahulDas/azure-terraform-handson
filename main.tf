@@ -21,3 +21,12 @@ resource "azurerm_resource_group" "rgdetails" {
   name     = "rg-terraform-handson"
   location = "West Europe"
 }
+resource "azurerm_storage_account" "storagedetails" {
+  name                     = "tfstoragehandson"
+  resource_group_name      = "rg-terraform-handson"
+  location                 = "West Europe"
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+  account_kind = "StorageV2"
+
+}

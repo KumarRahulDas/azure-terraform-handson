@@ -1,9 +1,11 @@
-# Terraform
+# Terraform files to ignore
 *.tfstate
 *.tfstate.backup
 .terraform/
 .terraform.lock.hcl
+
+# Terraform plan file
 main.tfplan
 
-# VS Code
+# VS Code folder
 .vscode/
