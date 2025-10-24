@@ -62,3 +62,51 @@ ZRS – Zone-redundant
 
 account_kind → StorageV2 supports all modern features (blobs, tables, queues, etc.).
 
+1️⃣ Storage Container
+resource "azurerm_storage_container" "containerdetails" {
+  name                  = "data"                                # Name of the container
+  storage_account_id    = azurerm_storage_account.storagedetails.id # Link to the storage account (dynamic reference)
+  container_access_type = "blob"                                # Public access: blob-level access
+}
+
+
+Notes:
+
+Defines a container inside the storage account.
+
+storage_account_id ensures Terraform creates the container inside the correct storage account.
+
+container_access_type:
+
+private → no public access
+
+blob → public read access to blobs only
+
+container → public read access to container + blobs
+
+2️⃣ Storage Blob
+resource "azurerm_storage_blob" "blobdetails" {
+  name                   = "tfblobfile.txt"                   # Blob (file) name in the container
+  storage_account_name   = "tfstoragehandson"                 # Name of the storage account
+  storage_container_name = "data"                              # Name of the container
+  type                   = "Block"                             # Blob type (Block, Page, or Append)
+  source                 = "demo.txt"                          # Local file to upload
+  depends_on             = [azurerm_storage_container.containerdetails] # Ensure container is created first
+}
+
+
+Notes:
+
+Uploads a file (demo.txt) as a blob into the storage container.
+
+depends_on ensures Terraform creates the container before uploading the blob.
+
+type = "Block" is the standard blob type for most files.
+
+💡 Key Points
+
+Use dynamic references (.id or .name) instead of hardcoding wherever possible.
+
+Always ensure container exists before blob creation (depends_on).
+
+Keep file (demo.txt) in the same directory as your Terraform scripts or provide the correct path.
