@@ -60,3 +60,66 @@ resource "azurerm_subnet" "terraform-db-subnet" {
   address_prefixes     = [local.subnet[1].address_prefix]
   depends_on = [ azurerm_virtual_network.vnetdetails ]
 }
+resource "azurerm_network_interface" "terraform-nic" {
+  name                = "terraform-nic"
+  location            = local.location
+  resource_group_name = local.azurerm_resource_group_name
+
+  ip_configuration {
+    name                          = "internal"
+    subnet_id                     = azurerm_subnet.terraform-app-subnet.id
+    private_ip_address_allocation = "Dynamic"
+    public_ip_address_id = azurerm_public_ip.terraform-public-ip-example.id
+  }
+  depends_on = [ azurerm_subnet.terraform-app-subnet ]
+}
+resource "azurerm_public_ip" "terraform-public-ip-example" {
+  name                = "terraform-public-ip"
+  resource_group_name = local.azurerm_resource_group_name
+  location            = local.location
+  allocation_method   = "Static"
+
+  depends_on = [ azurerm_resource_group.rgdetails ]
+}
+resource "azurerm_network_security_group" "terraform-nsg-for-all-subnets" {
+  name                = "nsg-for-all-subnets"
+  location            = local.location
+  resource_group_name = local.azurerm_resource_group_name
+  depends_on = [ azurerm_resource_group.rgdetails ]
+}
+resource "azurerm_subnet_network_security_group_association" "terraform-nsg-appsubnet-association" {
+  subnet_id                 = azurerm_subnet.terraform-app-subnet.id
+  network_security_group_id = azurerm_network_security_group.terraform-nsg-for-all-subnets.id
+}
+resource "azurerm_subnet_network_security_group_association" "terraform-nsg-dbsubnet-association" {
+  subnet_id                 = azurerm_subnet.terraform-db-subnet.id
+  network_security_group_id = azurerm_network_security_group.terraform-nsg-for-all-subnets.id
+}
+resource "azurerm_network_security_rule" "terraform-nsg-appsubnet-rule" {
+  name                        = "terraform-nsg-appsubnet-rule01"
+  priority                    = 100
+  direction                   = "Inbound"
+  access                      = "Allow"
+  protocol                    = "Tcp"
+  source_port_range           = "*"
+  destination_port_range      = "*"
+  source_address_prefix       = "*"
+  destination_address_prefix  = "*"
+  resource_group_name         = azurerm_resource_group.rgdetails.name
+  network_security_group_name = azurerm_network_security_group.terraform-nsg-for-all-subnets.name
+  depends_on = [ azurerm_subnet_network_security_group_association.terraform-nsg-appsubnet-association ]
+}
+resource "azurerm_network_security_rule" "terraform-nsg-dbsubnet-rule" {
+  name                        = "terraform-nsg-dbsubnet-rule01"
+  priority                    = 100
+  direction                   = "Outbound"
+  access                      = "Allow"
+  protocol                    = "Tcp"
+  source_port_range           = "*"
+  destination_port_range      = "*"
+  source_address_prefix       = "*"
+  destination_address_prefix  = "*"
+  resource_group_name         = azurerm_resource_group.rgdetails.name
+  network_security_group_name = azurerm_network_security_group.terraform-nsg-for-all-subnets.name
+  depends_on = [ azurerm_subnet_network_security_group_association.terraform-nsg-dbsubnet-association ]
+}
