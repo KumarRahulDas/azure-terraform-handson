@@ -1,94 +1,10 @@
-# -------------------------------
-# Create a Network Interface (NIC)
-# -------------------------------
-resource "azurerm_network_interface" "terraform-nic" {
-  name                = "terraform-nic"                       # Name of the network interface
-  location            = local.location                        # Uses location value from local variable
-  resource_group_name = local.azurerm_resource_group_name      # Uses resource group name from local variable
-
-  ip_configuration {
-    name                          = "internal"                                    # Name of the IP config block
-    subnet_id                     = azurerm_subnet.terraform-app-subnet.id        # Links NIC to application subnet
-    private_ip_address_allocation = "Dynamic"                                     # Azure assigns private IP automatically
-    public_ip_address_id          = azurerm_public_ip.terraform-public-ip-example.id # Attaches a public IP to NIC
-  }
-
-  depends_on = [ azurerm_subnet.terraform-app-subnet ]         # Ensures subnet is created before NIC
-}
-
-# -------------------------------
-# Create a Public IP address
-# -------------------------------
-resource "azurerm_public_ip" "terraform-public-ip-example" {
-  name                = "terraform-public-ip"                   # Name of the public IP resource
-  resource_group_name = local.azurerm_resource_group_name       # Resource group from locals
-  location            = local.location                          # Location from locals
-  allocation_method   = "Static"                                # Static means IP remains fixed, not dynamic
-
-  depends_on = [ azurerm_resource_group.rgdetails ]             # Ensures resource group exists first
-}
-
-# ----------------------------------------------
-# Create a Network Security Group (NSG)
-# ----------------------------------------------
-resource "azurerm_network_security_group" "terraform-nsg-for-all-subnets" {
-  name                = "nsg-for-all-subnets"                   # NSG name
-  location            = local.location                          # Azure location
-  resource_group_name = local.azurerm_resource_group_name       # Resource group
-
-  depends_on = [ azurerm_resource_group.rgdetails ]             # Depends on resource group
-}
-
-# -----------------------------------------------------
-# Associate NSG with Application Subnet
-# -----------------------------------------------------
-resource "azurerm_subnet_network_security_group_association" "terraform-nsg-appsubnet-association" {
-  subnet_id                 = azurerm_subnet.terraform-app-subnet.id              # Target app subnet
-  network_security_group_id = azurerm_network_security_group.terraform-nsg-for-all-subnets.id # Associated NSG
-}
-
-# -----------------------------------------------------
-# Associate NSG with Database Subnet
-# -----------------------------------------------------
-resource "azurerm_subnet_network_security_group_association" "terraform-nsg-dbsubnet-association" {
-  subnet_id                 = azurerm_subnet.terraform-db-subnet.id               # Target DB subnet
-  network_security_group_id = azurerm_network_security_group.terraform-nsg-for-all-subnets.id # Associated NSG
-}
-
-# -----------------------------------------------------
-# Create Security Rule for Application Subnet
-# -----------------------------------------------------
-resource "azurerm_network_security_rule" "terraform-nsg-appsubnet-rule" {
-  name                        = "terraform-nsg-appsubnet-rule01"  # Rule name
-  priority                    = 100                               # Priority (lower = higher priority)
-  direction                   = "Inbound"                         # Inbound traffic rule
-  access                      = "Allow"                           # Allow traffic
-  protocol                    = "Tcp"                             # Protocol type
-  source_port_range           = "*"                               # Any source port
-  destination_port_range      = "*"                               # Any destination port
-  source_address_prefix       = "*"                               # From any source
-  destination_address_prefix  = "*"                               # To any destination
-  resource_group_name         = azurerm_resource_group.rgdetails.name # Resource group
-  network_security_group_name = azurerm_network_security_group.terraform-nsg-for-all-subnets.name # Target NSG
-
-  depends_on = [ azurerm_subnet_network_security_group_association.terraform-nsg-appsubnet-association ] # Ensure association before rule
-}
-
-# -----------------------------------------------------
-# Create Security Rule for Database Subnet
-# -----------------------------------------------------
-resource "azurerm_network_security_rule" "terraform-nsg-dbsubnet-rule" {
-  name                        = "terraform-nsg-dbsubnet-rule01"   # Rule name
-  priority                    = 100                               # Rule priority
-  direction                   = "Outbound"                        # Outbound traffic rule
-  access                      = "Allow"                           # Allow traffic
-  protocol                    = "Tcp"                             # TCP protocol
-  source_port_range           = "*"                               # Any source port
-  destination_port_range      = "*"                               # Any destination port
-  source_address_prefix       = "*"                               # From any source
-  destination_address_prefix  = "*"                               # To any destination
-  resource_group_name         = azurerm_resource_group.rgdetails.name # Resource group
-  network_security_group_name = azurerm_network_security_group.terraform-nsg-for-all-subnets.name # NSG name
-
-  depends_on = [ azurerm_subnet_network_security_group_association.terraform-nsg-dbsubnet-association ] # Ensure NSG linked to subnet
-}
+# -----------------------------------------
+# Create a Windows Virtual Machine in Azure
+# -----------------------------------------
+resource "azurerm_windows_virtual_machine" "tf-vm-example" {
+  name                = "tf-example-vm"                         # Name of the VM resource in Azure
+  resource_group_name = local.azurerm_resource_group_name        # Use existing Resource Group from locals
+  location            = local.location                           # Azure region defined in locals (e.g., eastus)
+  size                = "Standard_F2"                            # VM size/type — 2 vCPUs, 4 GB RAM (suitable for testing)
+  admin_username      = "adminuser"                              # Administrator username for RDP access
+  admin_password      = "P@$$w0rd1234!"_

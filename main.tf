@@ -123,3 +123,26 @@ resource "azurerm_network_security_rule" "terraform-nsg-dbsubnet-rule" {
   network_security_group_name = azurerm_network_security_group.terraform-nsg-for-all-subnets.name
   depends_on = [ azurerm_subnet_network_security_group_association.terraform-nsg-dbsubnet-association ]
 }
+resource "azurerm_windows_virtual_machine" "tf-vm-example" {
+  name                = "tf-example-vm"
+  resource_group_name = local.azurerm_resource_group_name
+  location            = local.location
+  size                = "Standard_F2"
+  admin_username      = "adminuser"
+  admin_password      = "P@$$w0rd1234!"
+  network_interface_ids = [
+    azurerm_network_interface.terraform-nic.id,
+  ]
+
+  os_disk {
+    caching              = "ReadWrite"
+    storage_account_type = "Standard_LRS"
+  }
+
+  source_image_reference {
+    publisher = "MicrosoftWindowsServer"
+    offer     = "WindowsServer"
+    sku       = "2016-Datacenter"
+    version   = "latest"
+  }
+}
